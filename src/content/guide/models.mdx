@@ -1,0 +1,47 @@
+---
+title: Models and memory
+nav: Models & memory
+description: Download and manage AI models, understand how Orqis picks and loads them, and set memory limits for your graphics card.
+section: Manage
+order: 2
+---
+import Screenshot from '../../components/guide/Screenshot.astro';
+import Callout from '../../components/guide/Callout.astro';
+
+Models are the AI "brains" Orqis runs. Bigger models are usually smarter but need more graphics memory (VRAM) and answer more slowly.
+
+<Screenshot name="models" />
+
+## Get models
+
+- **Discover** lists models you can download. Search by name, publisher or what they're good at.
+- **Import GGUF** adds a model file you already have.
+- Each model card shows how much disk space and VRAM it needs, and how fast it runs on your PC.
+
+Model files have their own licenses, separate from Orqis.
+
+## How Orqis picks a model
+
+Orqis gives models roles: **small** for quick jobs, **coding**, **reasoning** and **assistant**. When you choose **Auto** in a chat, or run an agent task, Orqis picks a capable model for each message or step, based on how fast each model has actually run on your computer.
+
+You can always pick a model yourself from the **Model** menu in a chat.
+
+## Loading and memory
+
+Models load into your graphics card when they're needed. Orqis keeps track of memory so it doesn't load more than fits.
+
+- **Load** puts a model into memory now, so the first answer is faster.
+- **Unload** frees its memory.
+- **Configure** changes how a model runs, for example how much of it stays on the graphics card.
+
+<Callout type="tip" title="Running out of memory?">
+  Open **Settings** and lower the **Hardware budgets**, or choose smaller models for your roles. Orqis never loads models beyond these limits. Changes apply to the next model load.
+</Callout>
+
+## Watch your hardware
+
+The **Resources** page, under **Studio**, shows live graphics card and memory use, which models are loaded, and how fast they run, in tokens per second.
+
+## Advanced settings
+
+In **Settings**, under **Inference engine**, you can change how many model layers stay on the graphics card, the batch size and flash attention. Most people never need to. Flash attention changes apply after you restart Orqis Studio.

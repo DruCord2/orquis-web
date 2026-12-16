@@ -1,0 +1,51 @@
+---
+title: Generate images
+nav: Images
+description: Create pictures from a description on your own graphics card, then reuse the settings you liked.
+section: Use Orqis
+order: 5
+---
+import Callout from '../../components/guide/Callout.astro';
+
+Orqis can create pictures on your own graphics card. Nothing is sent anywhere.
+
+## Set up image generation
+
+The first time, Orqis installs what it needs.
+
+<ol class="steps">
+  <li>Open **Images** in the sidebar.</li>
+  <li>Choose **Set up image generation**. Orqis installs the image runtime (ONNX Runtime with DirectML).</li>
+  <li>Under **Image models**, choose **Download** next to a model. Models can be several gigabytes.</li>
+</ol>
+
+You need a graphics card that supports DirectX 12.
+
+## Create an image
+
+<ol class="steps">
+  <li>Under **Describe the image**, write what you want to see.</li>
+  <li>Optional: under **Avoid**, list things you don't want in the picture.</li>
+  <li>Choose a **Size**.</li>
+  <li>Choose **Generate**.</li>
+</ol>
+
+You can also set **Mode** to **Image** in a chat, or ask a chat or agent with **Tools** turned on to make an image for you.
+
+## Reuse a picture's settings
+
+Every image remembers the settings that made it, including its **Seed**.
+
+- **Use again** fills in the same settings, so you can make small changes.
+- **Copy seed** copies the seed, so you can get the same picture again with the same settings.
+- Choose **Random seed** to get something new each time.
+
+## Where images are saved
+
+Images go into the `images` folder of the active project, or a local scratch folder if no project is open. **Show in folder** opens the file in File Explorer. Orqis never overwrites an image; a new one gets a new name.
+
+<Callout type="note" title="Images and chats share your graphics card">
+  While an image is being created, Orqis frees memory by unloading language models. It loads them again when a chat or agent needs them, so the next reply may take a moment longer.
+</Callout>
+
+Image models have their own licenses. Check them before you share or sell images.

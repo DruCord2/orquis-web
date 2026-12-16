@@ -1,0 +1,62 @@
+---
+title: Troubleshooting
+description: Fixes for common problems with setup, models, the voice assistant, the browser extension and agent tasks.
+section: Help
+order: 1
+---
+import Callout from '../../components/guide/Callout.astro';
+
+## Orqis shows "Demo data" or "Engine offline"
+
+Orqis Studio couldn't reach its engine, so it shows sample content.
+
+- Close Orqis Studio completely and open it again. It starts the engine for you.
+- Check that [Ollama](https://ollama.com/download) is installed.
+- If it keeps happening, [report it on GitHub](https://github.com/AdeepaK2/orqis/issues) and include what you were doing.
+
+## I can't chat: no model is available
+
+Open **Studio**, then **Models**, choose **Discover** and download a model. See [Install and set up](/guide/install#download-your-first-model).
+
+## Answers are very slow
+
+- Choose a smaller model, or set the model to **Auto**.
+- Close other apps that use your graphics card, such as games.
+- Check **Resources** to see how much graphics memory is in use.
+- The first answer after loading a model is slower. Choose **Load** on the Models page to prepare one in advance.
+
+## Settings says "No NVIDIA GPU detected"
+
+The default model setup targets NVIDIA graphics cards. On other hardware, try smaller models and expect slower answers. Hardware support varies by device.
+
+## The assistant doesn't hear me
+
+<ol class="steps">
+  <li>Watch the input meter while you speak. If it stays flat, the microphone isn't reaching Orqis.</li>
+  <li>Choose **End session**, open **Voice & memory**, and pick the right **Microphone input**.</li>
+  <li>Use **Test microphone** to check it, then start listening again.</li>
+</ol>
+
+If it hears you but misses "Hey Orquis", raise **Wake sensitivity**, or use **Talk now**.
+
+## The browser won't pair
+
+- Pairing codes last two minutes. Choose **Connect browser** again for a new one.
+- Check that the extension is loaded on your browser's extensions page, with Developer mode on.
+- Some pages can't be controlled: browser settings, incognito windows, password pages and other extensions.
+
+## An agent task is stuck
+
+- It may be waiting for your approval. Look for **Orqis needs your approval**.
+- Choose **Stop** to end it. You can reopen it later from **History**.
+- Check that the folder it needs is connected on the **Tools** page, with **Read & write** if it has to change files.
+
+## Windows SmartScreen warns about the installer
+
+New apps can trigger a warning while they build a reputation. Check that the publisher is correct and [verify the checksum](/download#verify-title) before you continue.
+
+## Still stuck?
+
+<Callout type="tip" title="Ask for help">
+  [Open an issue on GitHub](https://github.com/AdeepaK2/orqis/issues/new/choose). Say what you did, what you expected and what happened, and include your Windows version and graphics card.
+</Callout>

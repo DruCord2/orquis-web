@@ -1,0 +1,18 @@
+---
+// Keyboard shortcut: <Kbd keys="Ctrl+Shift+Space" />
+interface Props {
+  keys: string;
+}
+const parts = Astro.props.keys.split('+');
+---
+
+<span class="inline-flex items-center gap-1 align-baseline whitespace-nowrap">
+  {
+    parts.map((k, i) => (
+      <>
+        {i > 0 && <span class="text-faint" aria-hidden="true">+</span>}
+        <kbd class="rounded-md border border-b-2 border-line bg-surface px-1.5 py-0.5 font-sans text-[13px] font-semibold text-ink">{k}</kbd>
+      </>
+    ))
+  }
+</span>

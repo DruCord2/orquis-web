@@ -1,0 +1,147 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site, founder, repo } from '../config';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const { title, description = site.description, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} — ${site.tagline}`;
+const cleanPath = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1') || '/';
+const canonical = new URL(cleanPath, site.url).href;
+const ogImage = new URL('/og.png', site.url).href;
+
+// Linked structured data: the site, the organisation and its founder, and the app.
+const person = {
+  '@type': 'Person',
+  '@id': `${site.url}/#founder`,
+  name: founder.handle,
+  alternateName: `@${founder.handle}`,
+  url: founder.github,
+  sameAs: [founder.github],
+  nationality: { '@type': 'Country', name: founder.country },
+};
+const org = {
+  '@type': 'Organization',
+  '@id': `${site.url}/#org`,
+  name: site.name,
+  url: site.url,
+  logo: new URL('/icon.png', site.url).href,
+  founder: { '@id': person['@id'] },
+  foundingLocation: { '@type': 'Country', name: founder.country },
+  sameAs: [repo.url, founder.github],
+};
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    person,
+    org,
+    {
+      '@type': 'WebSite',
+      '@id': `${site.url}/#website`,
+      url: site.url,
+      name: site.name,
+      alternateName: site.domain,
+      publisher: { '@id': org['@id'] },
+      inLanguage: 'en',
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${site.url}/#app`,
+      name: 'Orqis Studio',
+      applicationCategory: 'DeveloperApplication',
+      applicationSubCategory: 'AI assistant',
+      operatingSystem: 'Windows',
+      downloadUrl: new URL('/download', site.url).href,
+      softwareHelp: `${repo.url}#readme`,
+      license: 'https://www.apache.org/licenses/LICENSE-2.0',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      url: site.url,
+      description: site.description,
+      image: new URL('/og.png', site.url).href,
+      author: { '@id': person['@id'] },
+      creator: { '@id': person['@id'] },
+      publisher: { '@id': org['@id'] },
+    },
+    {
+      '@type': 'SoftwareSourceCode',
+      name: 'Orqis',
+      codeRepository: repo.url,
+      programmingLanguage: ['TypeScript', 'Python'],
+      license: 'https://www.apache.org/licenses/LICENSE-2.0',
+      author: { '@id': person['@id'] },
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={founder.handle} />
+    <meta name="creator" content={founder.handle} />
+    <link rel="author" href={founder.github} />
+    <link rel="me" href={founder.github} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    <meta name="keywords" content="local AI, open source AI assistant, AI agents, multi-agent, Ollama, local LLM, offline AI, Windows AI app, voice assistant, local image generation, Orqis, Orquis" />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#f6f7f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e110f" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Orqis, the open-source AI workspace that runs on your computer" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+    <slot name="head" />
+
+    <!-- Apply the saved or system theme before first paint to avoid a flash. -->
+    <script is:inline>
+      (() => {
+        let t = null;
+        try { t = localStorage.getItem('orqis-theme'); } catch {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only z-[60] rounded-lg bg-surface px-4 py-2 font-semibold shadow focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

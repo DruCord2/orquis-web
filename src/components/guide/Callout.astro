@@ -1,0 +1,24 @@
+---
+// Tip, note or warning box for guide pages.
+import Icon from '../Icon.astro';
+
+interface Props {
+  type?: 'tip' | 'note' | 'warning';
+  title?: string;
+}
+const { type = 'note', title } = Astro.props;
+const styles = {
+  tip: { icon: 'check', box: 'border-brand/30 bg-brand-soft/60', ink: 'text-brand-ink', label: 'Tip' },
+  note: { icon: 'info', box: 'border-line bg-surface-2', ink: 'text-ink', label: 'Good to know' },
+  warning: { icon: 'shield', box: 'border-warn/40 bg-warn-soft', ink: 'text-warn', label: 'Be careful' },
+} as const;
+const s = styles[type];
+---
+
+<aside class:list={['not-prose my-6 flex gap-3 rounded-xl border p-4 text-[15px]', s.box]} aria-label={title ?? s.label}>
+  <Icon name={s.icon} size={20} class:list={['mt-0.5', s.ink]} />
+  <div class="callout min-w-0">
+    <p class:list={['font-semibold', s.ink]}>{title ?? s.label}</p>
+    <div class="mt-1 text-ink/85"><slot /></div>
+  </div>
+</aside>

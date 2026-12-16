@@ -1,0 +1,206 @@
+---
+// An app screenshot with numbered highlights and a matching legend.
+// Images and mark positions come from scripts/capture-app.cjs.
+// Click the image to see it full size; hover or focus a legend item to spotlight its control.
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import shots from '../../data/guide-shots.json';
+
+interface Mark {
+  n: number;
+  label: string;
+  side?: 'left' | 'right';
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+interface Props {
+  name: keyof typeof shots;
+  caption?: string;
+  /** Show only these marks (by their number in the capture), renumbered in order. */
+  only?: number[];
+}
+
+const { name, caption, only } = Astro.props;
+const images = import.meta.glob<{ default: ImageMetadata }>('../../assets/guide/*.png', { eager: true });
+const image = images[`../../assets/guide/${name}.png`]?.default;
+if (!image) throw new Error(`Screenshot "${name}" not found. Run scripts/capture-app.cjs.`);
+const full = await getImage({ src: image, format: 'webp', quality: 90 });
+
+const shot = shots[name] as { alt: string; marks: Mark[] };
+const marks = (only ? shot.marks.filter((m) => only.includes(m.n)) : shot.marks).map((m, i) => ({
+  ...m,
+  n: i + 1,
+  // Put the number beside the box, on whichever side has room, so it never covers the label.
+  side: m.side ?? (m.x < 6 ? 'right' : 'left'),
+}));
+---
+
+<figure class="shot not-prose my-10" data-shot>
+  <button
+    type="button"
+    class="group relative block w-full cursor-zoom-in overflow-visible rounded-xl text-left"
+    aria-label={`Enlarge screenshot: ${shot.alt}`}
+    data-zoom
+  >
+    <div class="shot-frame relative overflow-hidden rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.05),0_18px_40px_-20px_rgb(0_0_0/0.3)]">
+      <Image
+        src={image}
+        alt={shot.alt}
+        widths={[640, 960, 1280]}
+        sizes="(min-width: 1280px) 900px, (min-width: 1024px) 70vw, 100vw"
+        format="webp"
+        quality={88}
+        class="block h-auto w-full"
+      />
+      {
+        marks.map((m) => (
+          <span class="mark-box" data-mark={m.n} style={`left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%`} aria-hidden="true">
+            <span class:list={['mark-dot', m.side]}>{m.n}</span>
+          </span>
+        ))
+      }
+    </div>
+    <span class="absolute right-3 bottom-3 rounded-lg bg-night/80 px-2.5 py-1 text-xs font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+      Click to enlarge
+    </span>
+  </button>
+
+  {
+    marks.length > 0 && (
+      <ol class="mt-5 grid gap-x-6 gap-y-1.5 text-[15px] sm:grid-cols-2" aria-label="Highlighted in the screenshot">
+        {marks.map((m) => (
+          <li class="mark-item flex items-start gap-2.5 rounded-lg px-2 py-1.5" data-mark={m.n} tabindex="0">
+            <span class="mark-num">{m.n}</span>
+            <span class="pt-px">{m.label}</span>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+  {caption && <figcaption class="mt-3 text-sm text-faint">{caption}</figcaption>}
+
+  <dialog class="shot-dialog" aria-label={shot.alt}>
+    <div class="relative">
+      <img src={full.src} alt={shot.alt} width={image.width} height={image.height} loading="lazy" decoding="async" class="block h-auto w-full rounded-lg" />
+      {
+        marks.map((m) => (
+          <span class="mark-box" style={`left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%`} aria-hidden="true">
+            <span class:list={['mark-dot', m.side]}>{m.n}</span>
+          </span>
+        ))
+      }
+    </div>
+    <form method="dialog" class="mt-3 flex items-center justify-between gap-4 text-sm text-white/80">
+      <span>{shot.alt}</span>
+      <button class="btn btn-sm shrink-0 bg-white text-night hover:bg-white/90" autofocus>Close</button>
+    </form>
+  </dialog>
+</figure>
+
+<style>
+  .mark-box {
+    position: absolute;
+    border: 2.5px solid var(--color-mark);
+    border-radius: 7px;
+    box-shadow: 0 0 0 3px rgb(232 89 12 / 0.18);
+    transition: opacity 0.15s, box-shadow 0.15s;
+    pointer-events: none;
+  }
+  .mark-dot,
+  .mark-num {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--color-mark);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .mark-dot {
+    position: absolute;
+    top: 50%;
+    box-shadow: 0 0 0 2.5px #fff, 0 2px 6px rgb(0 0 0 / 0.25);
+  }
+  .mark-dot.left {
+    right: calc(100% + 5px);
+    transform: translateY(-50%);
+  }
+  .mark-dot.right {
+    left: calc(100% + 5px);
+    transform: translateY(-50%);
+  }
+  @media (max-width: 640px) {
+    .shot-frame .mark-dot {
+      width: 18px;
+      height: 18px;
+      font-size: 10.5px;
+    }
+    .shot-frame .mark-dot.left {
+      right: calc(100% + 3px);
+    }
+    .shot-frame .mark-box {
+      border-width: 2px;
+      box-shadow: none;
+    }
+  }
+  .mark-item {
+    cursor: default;
+    transition: background-color 0.15s;
+  }
+  .mark-item:hover,
+  .mark-item:focus-visible,
+  .mark-item.is-active {
+    background: rgb(232 89 12 / 0.1);
+  }
+  [data-shot].has-active .shot-frame .mark-box:not(.is-active) {
+    opacity: 0.12;
+  }
+  [data-shot].has-active .shot-frame .mark-box.is-active {
+    box-shadow: 0 0 0 6px rgb(232 89 12 / 0.3);
+  }
+  .shot-dialog {
+    margin: auto;
+    width: min(1280px, 96vw);
+    max-width: none;
+    max-height: 96vh;
+    overflow: auto;
+    padding: 1.75rem 2rem 1rem;
+    border: 0;
+    border-radius: 16px;
+    background: #0e110f;
+  }
+  .shot-dialog::backdrop {
+    background: rgb(0 0 0 / 0.75);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-shot]').forEach((fig) => {
+    // Spotlight: hovering or focusing a legend item highlights its box and dims the others.
+    const set = (n: string | null) => {
+      fig.classList.toggle('has-active', n !== null);
+      fig.querySelectorAll<HTMLElement>('.shot-frame [data-mark], .mark-item').forEach((el) =>
+        el.classList.toggle('is-active', el.dataset.mark === n),
+      );
+    };
+    fig.querySelectorAll<HTMLElement>('.mark-item').forEach((item) => {
+      item.addEventListener('mouseenter', () => set(item.dataset.mark ?? null));
+      item.addEventListener('focus', () => set(item.dataset.mark ?? null));
+      item.addEventListener('mouseleave', () => set(null));
+      item.addEventListener('blur', () => set(null));
+    });
+
+    // Enlarge: open the full-size screenshot in a dialog; click outside or press Esc to close.
+    const dialog = fig.querySelector<HTMLDialogElement>('dialog');
+    fig.querySelector('[data-zoom]')?.addEventListener('click', () => dialog?.showModal());
+    dialog?.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  });
+</script>

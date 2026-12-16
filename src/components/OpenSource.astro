@@ -1,0 +1,149 @@
+---
+import Icon from './Icon.astro';
+import GitHubMark from './GitHubMark.astro';
+import { links, repo, websiteRepo } from '../config';
+
+const repos = [
+  {
+    slug: repo.slug,
+    url: repo.url,
+    title: 'Orqis',
+    text: 'Desktop app, Python engine, agents, voice assistant and browser extension.',
+    stack: ['TypeScript', 'Python', 'Electron', 'FastAPI'],
+    live: true,
+  },
+  ...(websiteRepo
+    ? [
+        {
+          slug: websiteRepo,
+          url: `https://github.com/${websiteRepo}`,
+          title: 'Website',
+          text: 'The source of this website, orquis.org.',
+          stack: ['Astro', 'Tailwind CSS'],
+          live: false,
+        },
+      ]
+    : []),
+];
+
+const ways = [
+  { icon: 'book', title: 'Read the contributing guide', text: 'Setup, conventions and checks.', href: links.contributing },
+  { icon: 'issue', title: 'Report a bug or idea', text: 'Open an issue on GitHub.', href: links.newIssue },
+  { icon: 'pr', title: 'Send a pull request', text: 'Tests run without models or a GPU.', href: links.pulls },
+  { icon: 'lock', title: 'Report a security issue', text: 'Privately, as SECURITY.md describes.', href: links.security },
+] as const;
+---
+
+<section id="open-source" class="border-t border-line bg-surface-2 py-20 sm:py-28" aria-labelledby="oss-title">
+  <div class="container-x">
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+      <div>
+        <p class="eyebrow">Open source</p>
+        <h2 id="oss-title" class="section-title mt-3">Founded in Sri Lanka, open to the whole world</h2>
+        <p class="lead mt-4">
+          Orqis is built in the open under the Apache-2.0 license. Anyone can read the code, run it,
+          change it and help shape where it goes next.
+        </p>
+
+        <ul class="mt-10 grid gap-3 sm:grid-cols-2">
+          {
+            ways.map((w) => (
+              <li>
+                <a
+                  href={w.href}
+                  rel="noopener"
+                  class="group flex h-full gap-3 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand/50"
+                >
+                  <Icon name={w.icon} size={20} class="mt-0.5 text-brand" />
+                  <span>
+                    <span class="block font-semibold group-hover:text-brand-ink">{w.title}</span>
+                    <span class="mt-0.5 block text-sm text-muted">{w.text}</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="space-y-4">
+        {
+          repos.map((r) => (
+            <article class="card p-6 sm:p-7" data-repo-card={r.live ? '' : undefined}>
+              <div class="flex items-center gap-3">
+                <GitHubMark size={22} />
+                <a href={r.url} rel="noopener" class="min-w-0 truncate font-mono text-[15px] font-semibold hover:underline">
+                  {r.slug}
+                </a>
+                <span class="ml-auto rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-muted">Public</span>
+              </div>
+              <h3 class="mt-5 text-xl font-semibold">{r.title}</h3>
+              <p class="mt-1.5 text-[15px] text-muted">{r.text}</p>
+              <ul class="mt-4 flex flex-wrap gap-2" aria-label="Technologies">
+                {r.stack.map((s) => (
+                  <li class="rounded-md bg-surface-2 px-2 py-1 text-xs font-medium text-muted">{s}</li>
+                ))}
+              </ul>
+              {r.live && (
+                <dl class="mt-6 flex flex-wrap gap-x-10 gap-y-3 border-t border-line pt-5 text-sm">
+                  <div class="hidden" data-count>
+                    <dt class="flex items-center gap-1.5 text-faint"><Icon name="star" size={14} /> Stars</dt>
+                    <dd class="mt-1 text-lg font-semibold" data-stat="stars">–</dd>
+                  </div>
+                  <div class="hidden" data-count>
+                    <dt class="flex items-center gap-1.5 text-faint"><Icon name="fork" size={14} /> Forks</dt>
+                    <dd class="mt-1 text-lg font-semibold" data-stat="forks">–</dd>
+                  </div>
+                  <div>
+                    <dt class="text-faint">Last commit</dt>
+                    <dd class="mt-1 text-lg font-semibold" data-stat="pushed">–</dd>
+                  </div>
+                </dl>
+              )}
+              <div class="mt-6 flex flex-wrap gap-3">
+                <a href={r.url} rel="noopener" class="btn btn-primary">
+                  <Icon name="star" size={17} />
+                  Star on GitHub
+                </a>
+                <a href={`${r.url}/fork`} rel="noopener" class="btn btn-secondary">
+                  <Icon name="fork" size={17} />
+                  Fork
+                </a>
+              </div>
+            </article>
+          ))
+        }
+        <p class="flex items-center gap-2 px-1 text-sm text-muted">
+          <Icon name="code" size={16} class="text-brand" />
+          Licensed under{' '}
+          <a class="link" href={links.license} rel="noopener">Apache-2.0</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { getRepoStats, compact, timeAgo } from '../scripts/github';
+
+  const card = document.querySelector<HTMLElement>('[data-repo-card]');
+  if (card) {
+    getRepoStats()
+      .then((s) => {
+        const set = (k: string, v: string) => {
+          const el = card.querySelector<HTMLElement>(`[data-stat="${k}"]`);
+          if (el) el.textContent = v;
+        };
+        // Counts are hidden until they help rather than hurt (a new project shows "0 stars").
+        if (s.stars >= 10) {
+          set('stars', compact(s.stars));
+          set('forks', compact(s.forks));
+          card.querySelectorAll('[data-count]').forEach((el) => el.classList.remove('hidden'));
+        }
+        set('pushed', timeAgo(s.pushedAt));
+      })
+      .catch(() => {
+        card.querySelector('dl')?.remove();
+      });
+  }
+</script>

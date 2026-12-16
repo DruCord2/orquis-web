@@ -1,0 +1,31 @@
+---
+import { requirements, links } from '../config';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<div class:list={[className]}>
+  <h3 class="text-sm font-semibold">System requirements</h3>
+  <dl class="mt-3 divide-y divide-line rounded-xl border border-line bg-surface text-sm">
+    {
+      requirements.map((r) => (
+        <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 px-4 py-3">
+          <dt class="text-faint">{r.label}</dt>
+          <dd class="font-medium">
+            {r.label === 'Runtime' ? (
+              <>
+                <a class="link" href={links.ollama} rel="noopener">Ollama</a>, installed separately
+              </>
+            ) : (
+              r.value
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  <p class="mt-3 text-[13px] text-faint">Hardware support and model performance vary by device.</p>
+</div>
