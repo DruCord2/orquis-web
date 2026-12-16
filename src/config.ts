@@ -11,13 +11,14 @@ export const site = {
   origin: 'Founded in Sri Lanka, open to the whole world.',
 };
 
-const owner = 'AdeepaK2';
+const founderHandle = 'AdeepaK2';
+const owner = 'Orquis-agentic';
 
 // The founder, credited in page metadata and structured data (not shown as page text),
 // so search engines and link previews associate orquis.org with this GitHub profile.
 export const founder = {
-  handle: owner,
-  github: `https://github.com/${owner}`,
+  handle: founderHandle,
+  github: `https://github.com/${founderHandle}`,
   country: 'Sri Lanka',
 };
 
@@ -29,9 +30,8 @@ export const repo = {
   api: `https://api.github.com/repos/${owner}/orqis`,
 };
 
-// Set this once the website's own repository exists, e.g. `${owner}/orquis-web`.
-// Leave it empty to hide the website repository card and "Edit this site" link.
-export const websiteRepo = '';
+// The website's own repository. Leave it empty to hide the website repository card and "Edit this site" link.
+export const websiteRepo = `${owner}/orquis-web`;
 
 export const links = {
   repo: repo.url,
