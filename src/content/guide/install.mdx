@@ -1,0 +1,70 @@
+---
+title: Install and set up
+description: Install Ollama and Orqis Studio, download your first model and check where your data is kept.
+section: Get started
+order: 2
+---
+import Screenshot from '../../components/guide/Screenshot.astro';
+import Callout from '../../components/guide/Callout.astro';
+
+Setting up takes three steps: install Ollama, install Orqis Studio, then download a model. The model download is the slow part, because models are several gigabytes.
+
+## Before you start
+
+You need:
+
+- A 64-bit Windows PC.
+- An NVIDIA graphics card for the default model setup. Image generation needs a DirectX 12 graphics card.
+- Several gigabytes of free disk space for models.
+- An internet connection while you download Ollama, Orqis and models.
+
+Hardware support and speed vary by device. Smaller models run on more computers.
+
+## Install Ollama
+
+Orqis uses [Ollama](https://ollama.com/download) to run AI models.
+
+<ol class="steps">
+  <li>Go to [ollama.com/download](https://ollama.com/download) and download Ollama for Windows.</li>
+  <li>Run the Ollama installer and follow its steps.</li>
+</ol>
+
+<Callout type="tip">
+  You don't need to start Ollama yourself. Orqis starts its own Ollama server, separate from any Ollama you already use.
+</Callout>
+
+## Install Orqis Studio
+
+<ol class="steps">
+  <li>Open the [download page](/download) and choose **Download installer**.</li>
+  <li>Open the downloaded `Orqis-Studio-Windows-x64.exe` file.</li>
+  <li>Follow the installer's steps. It installs Orqis for your Windows account, and you can choose the install folder.</li>
+  <li>Open **Orqis Studio** from the Start menu.</li>
+</ol>
+
+The installer includes everything else Orqis needs, including Python.
+
+<Callout type="note" title="Seeing a Windows SmartScreen warning?">
+  SmartScreen can warn about a new app while it builds a reputation. Before you continue, check that the publisher is correct and [verify the checksum](/download#verify-title).
+</Callout>
+
+## Download your first model
+
+Orqis needs at least one model before you can chat.
+
+<ol class="steps">
+  <li>In the sidebar, open **Studio**, then **Models**.</li>
+  <li>Choose **Discover** to see models you can download.</li>
+  <li>Choose **Download** next to a model. Downloads can be several gigabytes, so this can take a while.</li>
+  <li>When the download finishes, go to **Chat** and start a conversation.</li>
+</ol>
+
+<Screenshot name="models" only={[1, 2]} />
+
+Read [Models and memory](/guide/models) to learn how Orqis chooses and loads models.
+
+## Where your data is kept
+
+Conversations, projects, settings and models are stored in `%APPDATA%\Orqis Studio` on your PC. Updating or uninstalling Orqis does not delete them.
+
+Next: [Chat with local models](/guide/chat).

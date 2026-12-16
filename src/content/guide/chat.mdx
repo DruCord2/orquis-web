@@ -1,0 +1,63 @@
+---
+title: Chat with local models
+nav: Chat
+description: Ask questions, attach files, choose a model and pick up saved conversations, all on your own computer.
+section: Use Orqis
+order: 1
+---
+import Screenshot from '../../components/guide/Screenshot.astro';
+import Callout from '../../components/guide/Callout.astro';
+
+Chat is the quickest way to use Orqis. Ask a question, paste some text or attach a file, and a model on your PC answers.
+
+## Start a chat
+
+<ol class="steps">
+  <li>Choose **New chat** at the top of the sidebar.</li>
+  <li>Check that **Mode** is set to **Chat**.</li>
+  <li>Type your question in the message box.</li>
+  <li>Press **Enter** or choose **Send**.</li>
+</ol>
+
+The answer appears as it is written. To stop it early, choose **Stop**.
+
+<Screenshot name="chat-modes" />
+
+## Choose a mode
+
+The **Mode** menu under the message box decides what Orqis does with your message:
+
+| Mode | Use it to |
+|---|---|
+| **Chat** | Ask questions, write, summarise and talk things through. |
+| **Agents** | Hand over a task with several steps. See [Hand tasks to agents](/guide/agents). |
+| **Image** | Create a picture from a description. See [Generate images](/guide/images). |
+
+## Choose a model
+
+Next to **Mode** is the **Model** menu.
+
+- **Auto** lets Orqis pick a suitable model for each message. This is the best choice for most people.
+- To use one model every time, choose it from the list.
+
+Some reasoning models show their thinking separately from the answer.
+
+## Attach files and turn on options
+
+Choose the **+** button at the left of the message box:
+
+- **Attach files** adds text, Markdown, CSV, JSON or code files for the model to read.
+- **Think** asks the model to reason step by step first. Answers are slower but more careful.
+- **Tools** lets the model use your [connected folders](/guide/tools#connect-a-folder) and run Python. Orqis asks before anything risky.
+
+When an option is on, it shows as a small label under the message box. Choose the **×** on the label to turn it off.
+
+## Keep your work
+
+- Every chat is saved automatically. Find old ones in [History](/guide/history).
+- To keep a copy outside Orqis, choose **Export as Markdown** at the top of the conversation.
+- To keep related chats together, use a [project](/guide/projects).
+
+<Callout type="tip">
+  Writing clear requests gets better answers. Say what you want, what it's for, and what form the answer should take, for example "a bullet list" or "under 100 words".
+</Callout>

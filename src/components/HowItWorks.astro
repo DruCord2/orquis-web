@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+
+const steps = [
+  { icon: 'plan', title: 'Plan', text: 'A planner breaks your request into steps and checks the order they depend on.' },
+  { icon: 'route', title: 'Route', text: 'Each step goes to a model suited to it: small, coding, reasoning or assistant.' },
+  { icon: 'tool', title: 'Act', text: 'Agents read files, inspect data and run Python in the folders you connect.' },
+  { icon: 'file', title: 'Review', text: 'Approve file changes, follow every tool call, and keep the files it produced.' },
+] as const;
+---
+
+<section id="how-it-works" class="border-y border-line bg-surface-2 py-20 sm:py-28" aria-labelledby="how-title">
+  <div class="container-x">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-title" class="section-title mt-3">From one request to finished work</h2>
+      <p class="lead mt-4">
+        Switch the chat to Agents mode, describe a task, and watch a team of agents carry it out step by step.
+      </p>
+    </div>
+
+    <ol class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        steps.map((s, i) => (
+          <li class="card relative p-6">
+            <div class="flex items-center justify-between">
+              <span class="grid size-10 place-items-center rounded-xl bg-brand text-on-brand">
+                <Icon name={s.icon} size={20} />
+              </span>
+              <span class="text-sm font-semibold text-faint" aria-hidden="true">
+                Step {i + 1}
+              </span>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold">{s.title}</h3>
+            <p class="mt-2 text-[15px] text-muted">{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

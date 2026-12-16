@@ -1,0 +1,59 @@
+---
+title: Tools, folders and permissions
+nav: Tools & permissions
+description: Decide which folders agents can use, what they may do without asking, and how to undo a change.
+section: Manage
+order: 1
+---
+import Screenshot from '../../components/guide/Screenshot.astro';
+import Callout from '../../components/guide/Callout.astro';
+
+Agents use tools to read files, create and edit files, inspect spreadsheets, run Python and run approved terminal commands. The **Tools** page, under **Studio**, is where you decide what they may do.
+
+<Screenshot name="tools" />
+
+## Choose what agents may do
+
+Each tool has three settings:
+
+| Setting | What happens |
+|---|---|
+| **Allow** | The tool runs without asking. |
+| **Ask** | Orqis pauses and asks you first. |
+| **Deny** | The tool is blocked. |
+
+Tools marked **Destructive**, such as deleting files, always ask before they run.
+
+## Connect a folder
+
+Agents can only work with files in folders you connect.
+
+<ol class="steps">
+  <li>Open **Studio**, then **Tools**.</li>
+  <li>Choose **Connect folder** and pick the folder.</li>
+  <li>Choose its access: **Read only** to let agents look, or **Read & write** to let them change files.</li>
+</ol>
+
+To remove access, choose **Disconnect** next to the folder.
+
+<Callout type="tip">
+  Connect only the folders a task needs. A project's own folder is a good place to start.
+</Callout>
+
+## Undo a change
+
+With snapshots on, Orqis keeps a copy of a file before an agent edits or deletes it.
+
+<ol class="steps">
+  <li>Open **Studio**, then **Tools**, and find **Activity**. It lists every tool call since Orqis started.</li>
+  <li>Find the change you want to undo.</li>
+  <li>Choose **Restore** to put back the version from before the change.</li>
+</ol>
+
+## Running code safely
+
+<Callout type="warning" title="Python is not a security sandbox">
+  Python runs in a separate process with time and output limits, but it can read files and use the network with your Windows account's permissions. Set **Python execution** to **Ask** if you want to review code before it runs.
+</Callout>
+
+Terminal commands are limited to an allowed list and run in the project folder.

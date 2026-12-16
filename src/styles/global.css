@@ -1,0 +1,258 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/*
+  Design tokens. Values match the Orqis Studio app theme
+  (apps/desktop/src/renderer/src/index.css) so the site and app feel like one product.
+  Stored as RGB channels so Tailwind's opacity modifiers work: bg-brand/10.
+*/
+:root {
+  --bg: 246 247 246;
+  --surface: 255 255 255;
+  --surface-2: 243 245 244;
+  --surface-3: 234 237 235;
+  --line: 228 231 229;
+  --ink: 22 27 24;
+  --muted: 88 98 92;
+  --faint: 130 139 134;
+  --brand: 30 125 79;
+  --brand-strong: 22 102 63;
+  --brand-soft: 226 243 232;
+  --brand-ink: 21 98 60;
+  --on-brand: 255 255 255;
+  --warn: 150 94 0;
+  --warn-soft: 253 243 222;
+  --danger: 196 48 49;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: 14 17 15;
+  --surface: 22 26 24;
+  --surface-2: 29 34 31;
+  --surface-3: 38 44 41;
+  --line: 42 49 45;
+  --ink: 232 236 233;
+  --muted: 166 176 170;
+  --faint: 125 134 129;
+  --brand: 62 178 116;
+  --brand-strong: 86 196 136;
+  --brand-soft: 27 52 39;
+  --brand-ink: 118 214 160;
+  --on-brand: 8 20 13;
+  --warn: 240 180 60;
+  --warn-soft: 56 44 20;
+  --danger: 240 110 110;
+  color-scheme: dark;
+}
+
+/* Without JavaScript, follow the system setting. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: 14 17 15;
+    --surface: 22 26 24;
+    --surface-2: 29 34 31;
+    --surface-3: 38 44 41;
+    --line: 42 49 45;
+    --ink: 232 236 233;
+    --muted: 166 176 170;
+    --faint: 125 134 129;
+    --brand: 62 178 116;
+    --brand-strong: 86 196 136;
+    --brand-soft: 27 52 39;
+    --brand-ink: 118 214 160;
+    --on-brand: 8 20 13;
+    --warn: 240 180 60;
+    --warn-soft: 56 44 20;
+    --danger: 240 110 110;
+    color-scheme: dark;
+  }
+}
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --font-sans: 'Inter Variable', Inter, system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: 'Cascadia Code', Consolas, ui-monospace, Menlo, monospace;
+
+  --color-bg: rgb(var(--bg));
+  --color-surface: rgb(var(--surface));
+  --color-surface-2: rgb(var(--surface-2));
+  --color-surface-3: rgb(var(--surface-3));
+  --color-line: rgb(var(--line));
+  --color-ink: rgb(var(--ink));
+  --color-muted: rgb(var(--muted));
+  --color-faint: rgb(var(--faint));
+  --color-brand: rgb(var(--brand));
+  --color-brand-strong: rgb(var(--brand-strong));
+  --color-brand-soft: rgb(var(--brand-soft));
+  --color-brand-ink: rgb(var(--brand-ink));
+  --color-on-brand: rgb(var(--on-brand));
+  --color-warn: rgb(var(--warn));
+  --color-warn-soft: rgb(var(--warn-soft));
+  --color-danger: rgb(var(--danger));
+
+  /* Fixed colours for always-dark surfaces (code blocks, closing band). */
+  --color-night: #0e110f;
+  --color-night-2: #1a201c;
+  --color-night-line: #2a312d;
+  --color-mint: #76d6a0;
+  --color-forest: #1e7d4f;
+  /* Guide highlights: a colour the app never uses, so markers read as annotations. */
+  --color-mark: #e8590c;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4 {
+    @apply text-balance tracking-tight;
+  }
+  p {
+    @apply text-pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: rgb(var(--brand) / 0.22);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold transition-colors duration-150 select-none;
+  }
+  .btn-primary {
+    @apply bg-brand text-on-brand hover:bg-brand-strong;
+  }
+  .btn-secondary {
+    @apply border border-line bg-surface text-ink hover:border-faint;
+  }
+  .btn-sm {
+    @apply min-h-9 rounded-lg px-3.5 text-sm;
+  }
+  .eyebrow {
+    @apply text-sm font-semibold text-brand-ink;
+  }
+  .section-title {
+    @apply text-3xl leading-[1.1] font-semibold sm:text-4xl lg:text-[2.75rem];
+  }
+  .lead {
+    @apply text-lg text-muted;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+  .link {
+    @apply font-medium text-brand-ink underline decoration-brand/30 underline-offset-4 hover:decoration-brand;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-md bg-surface-3;
+  }
+}
+
+/* Guide reading styles ---------------------------------------------------- */
+@layer components {
+  .prose {
+    @apply text-[16.5px] leading-[1.75] text-ink;
+  }
+  /* Text keeps a comfortable line length; screenshots use the whole column. */
+  .prose > :not(.shot) {
+    max-width: 46rem;
+  }
+  .prose > :first-child {
+    margin-top: 0;
+  }
+  .prose :where(h2):not(:where(.not-prose, .not-prose *)) {
+    @apply mt-14 mb-4 scroll-mt-24 border-t border-line pt-10 text-[1.7rem] leading-tight font-semibold;
+  }
+  .prose :where(h3):not(:where(.not-prose, .not-prose *)) {
+    @apply mt-9 mb-3 scroll-mt-24 text-xl font-semibold;
+  }
+  .prose :where(p):not(:where(.not-prose, .not-prose *)),
+  .prose :where(ul):not(:where(.not-prose, .not-prose *)),
+  .prose :where(ol):not(:where(.not-prose, .not-prose *)),
+  .prose :where(table):not(:where(.not-prose, .not-prose *)) {
+    @apply my-4;
+  }
+  .prose :where(ul):not(:where(.not-prose, .not-prose *)) {
+    @apply list-disc pl-6 marker:text-brand;
+  }
+  .prose :where(ol):not(:where(.not-prose, .not-prose *)) {
+    @apply list-decimal pl-6 marker:font-semibold marker:text-brand;
+  }
+  .prose :where(li):not(:where(.not-prose, .not-prose *)) {
+    @apply my-1.5 pl-1;
+  }
+  .prose :where(li > ul):not(:where(.not-prose, .not-prose *)),
+  .prose :where(li > ol):not(:where(.not-prose, .not-prose *)) {
+    @apply my-1.5;
+  }
+  .prose :where(a):not(:where(.not-prose, .not-prose *)),
+  .callout a {
+    @apply font-medium text-brand-ink underline decoration-brand/30 underline-offset-4 hover:decoration-brand;
+  }
+  .prose :where(strong):not(:where(.not-prose, .not-prose *)) {
+    @apply font-semibold text-ink;
+  }
+  .prose :where(:not(pre) > code):not(:where(.not-prose, .not-prose *)),
+  .callout code {
+    @apply rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[0.85em];
+  }
+  .prose :where(pre):not(:where(.not-prose, .not-prose *)) {
+    @apply my-5 overflow-x-auto rounded-xl border border-night-line bg-night p-4 font-mono text-[13.5px] leading-7 text-[#e8ece9];
+  }
+  .prose :where(table):not(:where(.not-prose, .not-prose *)) {
+    @apply block w-full overflow-x-auto text-[15px];
+  }
+  .prose :where(th):not(:where(.not-prose, .not-prose *)) {
+    @apply border-b border-line px-3 py-2 text-left font-semibold whitespace-nowrap;
+  }
+  .prose :where(td):not(:where(.not-prose, .not-prose *)) {
+    @apply border-b border-line px-3 py-2 align-top text-muted;
+  }
+  .prose :where(hr):not(:where(.not-prose, .not-prose *)) {
+    @apply my-10 border-line;
+  }
+  /* Numbered how-to steps: an ordered list directly after a paragraph that ends in a colon reads fine,
+     but <ol class="steps"> gets large step numbers. */
+  .prose :where(ol.steps):not(:where(.not-prose, .not-prose *)) {
+    @apply list-none pl-0;
+    counter-reset: step;
+  }
+  .prose :where(ol.steps > li):not(:where(.not-prose, .not-prose *)) {
+    @apply relative my-4 pl-11;
+    counter-increment: step;
+  }
+  .prose :where(ol.steps > li):not(:where(.not-prose, .not-prose *))::before {
+    content: counter(step);
+    @apply absolute top-0.5 left-0 grid size-7 place-items-center rounded-full bg-brand text-sm font-bold text-on-brand;
+  }
+  
+  .callout :where(p + p) {
+    @apply mt-2;
+  }
+}

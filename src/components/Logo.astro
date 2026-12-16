@@ -1,0 +1,20 @@
+---
+// The Loom mark from Orqis/assets/brand/orqis-mark.svg. Inherits currentColor.
+interface Props {
+  size?: number;
+  class?: string;
+}
+const { size = 28, class: className } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 64 64"
+  width={size}
+  height={size}
+  class:list={['shrink-0', className]}
+  aria-hidden="true"
+>
+  <path d="M14 8H42C50 8 56 14 56 22V37L46 47V23C46 20 44 18 41 18H24Z" fill="currentColor"></path>
+  <path d="M50 56H22C14 56 8 50 8 42V27L18 17V41C18 44 20 46 23 46H40Z" fill="currentColor"></path>
+</svg>

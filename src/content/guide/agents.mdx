@@ -1,0 +1,65 @@
+---
+title: Hand tasks to agents
+nav: Agent tasks
+description: Describe a bigger job and let a team of agents plan it, use tools and produce files, while you stay in control.
+section: Use Orqis
+order: 2
+---
+import Screenshot from '../../components/guide/Screenshot.astro';
+import Callout from '../../components/guide/Callout.astro';
+
+Some jobs need several steps, such as "analyse this spreadsheet and write a report". In **Agents** mode, Orqis plans the steps and gives each one to a specialised agent.
+
+## Run an agent task
+
+<ol class="steps">
+  <li>Choose **New chat**.</li>
+  <li>Set **Mode** to **Agents**.</li>
+  <li>If the task uses files on your PC, work in a [project](/guide/projects) that has a folder, or [connect the folder](/guide/tools#connect-a-folder) on the **Tools** page first.</li>
+  <li>Describe the task and what you want at the end. For example: "Analyse sales.csv, find the main trends and write report.md."</li>
+  <li>Press **Enter**.</li>
+</ol>
+
+## Follow the plan
+
+Orqis shows the plan as it works.
+
+<Screenshot name="chat-agent-task" only={[2, 5]} />
+
+- Each step shows the agent doing it and the model it uses.
+- A step's status changes from **Pending** to **Running** to **Completed**.
+- Choose a step to see its details, including the tools it called.
+- **Artifacts** lists the files the agents create.
+- Choose **Stop** at the top to end the task. Steps that already finished stay finished.
+
+## Approve changes
+
+Before an agent creates, changes or deletes files, Orqis can stop and ask you. A box titled **Orqis needs your approval** shows what the agent wants to do.
+
+- Read the request, then choose to allow it or not.
+- If you don't answer, the request expires and nothing happens.
+- Edits and deletes keep a snapshot, so you can put the old version back. See [Tools, folders and permissions](/guide/tools#undo-a-change).
+
+<Callout type="warning" title="Stay in charge of risky actions">
+  Keep **Ask** turned on for deleting files and running commands, at least until you trust how a task behaves.
+</Callout>
+
+## Meet the agents
+
+Open **Studio**, then **Agents**, to see the team. The **Planner** splits your task into steps. **Executor** agents do the work. A **Reviewer** checks the results.
+
+<Screenshot name="agents" />
+
+- **Automatic agent selection** lets the planner choose agents for each step. Turn it off to choose them yourself.
+- **Configure** changes an agent's model, tools and instructions.
+- **Create agent** adds your own agent, for example one that writes in your house style.
+
+## Fine-tune how tasks run
+
+The **Orchestration** page, under **Studio**, is for people who want more control. It shows a workflow graph of the running task and explains why each step went to its model. You can also:
+
+- Choose how Orqis picks models (adaptive or static routing).
+- Turn on **Approval checkpoints** to pause before any step that creates or changes files.
+- Decide whether to preload the next model while the current step runs.
+
+Stopped or failed tasks can be reopened from [History](/guide/history).

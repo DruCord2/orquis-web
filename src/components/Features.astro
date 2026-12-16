@@ -1,0 +1,63 @@
+---
+import Icon from './Icon.astro';
+
+const features = [
+  {
+    icon: 'chat',
+    title: 'Private chat',
+    text: 'Talk to local models, attach text and code, and pick up saved conversations. Projects keep a folder, instructions and context together.',
+  },
+  {
+    icon: 'agents',
+    title: 'Agent teams',
+    text: 'Describe a task. A planner splits it into steps, specialised agents use tools, and the results land as files.',
+  },
+  {
+    icon: 'shield',
+    title: 'You stay in control',
+    text: 'Tools allow, ask or deny by permission group. File changes can wait for your approval, and edits are snapshotted.',
+  },
+  {
+    icon: 'mic',
+    title: 'Voice assistant',
+    text: 'Hands-free voice conversations with wake activation, a floating panel, Windows desktop controls and a browser extension.',
+  },
+  {
+    icon: 'image',
+    title: 'Local images',
+    text: 'Generate images on your own GPU with ONNX Runtime and DirectML. Settings are saved in each PNG for reuse.',
+  },
+  {
+    icon: 'chip',
+    title: 'Smart model routing',
+    text: 'Each step gets a capable model based on measured speed and memory. Orqis manages GPU budgets for you.',
+  },
+] as const;
+---
+
+<section id="features" class="border-t border-line py-20 sm:py-28" aria-labelledby="features-title">
+  <div class="container-x">
+    <div class="max-w-2xl">
+      <p class="eyebrow">Features</p>
+      <h2 id="features-title" class="section-title mt-3">Everything you need from an AI assistant, on your own hardware</h2>
+      <a href="/guide" class="link mt-5 inline-flex items-center gap-1.5">
+        See how each feature works in the user guide
+        <Icon name="arrow" size={16} />
+      </a>
+    </div>
+
+    <ul class="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        features.map((f) => (
+          <li>
+            <span class="grid size-11 place-items-center rounded-xl bg-brand-soft text-brand">
+              <Icon name={f.icon} size={22} />
+            </span>
+            <h3 class="mt-5 text-lg font-semibold">{f.title}</h3>
+            <p class="mt-2 text-[15px] text-muted">{f.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

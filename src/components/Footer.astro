@@ -1,0 +1,82 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { links, site, websiteRepo } from '../config';
+
+const columns = [
+  {
+    title: 'Product',
+    items: [
+      { label: 'Download', href: '/download' },
+      { label: 'Features', href: '/#features' },
+      { label: 'How it works', href: '/#how-it-works' },
+      { label: 'FAQ', href: '/#faq' },
+    ],
+  },
+  {
+    title: 'Guide',
+    items: [
+      { label: 'User guide', href: '/guide' },
+      { label: 'Install and set up', href: '/guide/install' },
+      { label: 'Voice assistant', href: '/guide/assistant' },
+      { label: 'Troubleshooting', href: '/guide/troubleshooting' },
+      { label: 'Architecture', href: links.architecture },
+    ],
+  },
+  {
+    title: 'Community',
+    items: [
+      { label: 'Source code', href: links.repo },
+      { label: 'Releases', href: links.releases },
+      { label: 'Issues', href: links.issues },
+      { label: 'Contributing', href: links.contributing },
+      { label: 'Security policy', href: links.security },
+      ...(websiteRepo ? [{ label: 'Website source', href: `https://github.com/${websiteRepo}` }] : []),
+    ],
+  },
+];
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line bg-surface">
+  <div class="container-x grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <div class="max-w-xs">
+      <a href="/" class="inline-flex items-center gap-2.5 rounded-lg text-brand" aria-label="Orqis home">
+        <Logo size={26} />
+        <span class="text-xl font-semibold tracking-[-0.04em]">Orqis</span>
+      </a>
+      <p class="mt-4 text-sm text-muted">
+        A free, open-source AI workspace that runs on your own computer.
+      </p>
+      <p class="mt-4 flex items-start gap-2 text-sm text-muted">
+        <Icon name="globe" size={18} class="mt-0.5 text-brand" />
+        <span>{site.origin}</span>
+      </p>
+    </div>
+    {
+      columns.map((col) => (
+        <nav aria-label={col.title}>
+          <h2 class="text-sm font-semibold">{col.title}</h2>
+          <ul class="mt-4 space-y-2.5">
+            {col.items.map((item) => (
+              <li>
+                <a href={item.href} class="text-sm text-muted transition-colors hover:text-ink">
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+  <div class="border-t border-line">
+    <div class="container-x flex flex-col gap-2 py-6 text-[13px] text-faint sm:flex-row sm:items-center sm:justify-between">
+      <p>
+        © {year} Orqis contributors. Source licensed under{' '}
+        <a href={links.license} class="underline underline-offset-2 hover:text-ink">Apache-2.0</a>.
+      </p>
+      <p>Models, runtimes and dependencies have their own licenses.</p>
+    </div>
+  </div>
+</footer>

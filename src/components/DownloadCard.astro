@@ -1,0 +1,198 @@
+---
+// Shows the newest Windows installer from GitHub Releases.
+// `full` adds the SHA-256 checksum and a release-notes link (used on /download).
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import GitHubMark from './GitHubMark.astro';
+import { links } from '../config';
+
+interface Props {
+  full?: boolean;
+}
+const { full = false } = Astro.props;
+---
+
+<div class="card overflow-hidden" data-download-card data-full={full ? '' : undefined} data-state="loading">
+  <div class="flex items-start gap-4 p-6 sm:p-7">
+    <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-forest text-white">
+      <Logo size={30} />
+    </span>
+    <div class="min-w-0 flex-1">
+      <h3 class="text-xl font-semibold">Orqis Studio for Windows</h3>
+      <p class="mt-1 text-sm text-muted">64-bit installer · includes the Orqis engine</p>
+    </div>
+  </div>
+
+  <div class="border-t border-line p-6 sm:p-7" aria-live="polite">
+    <!-- Loading -->
+    <div class="state-loading space-y-3" aria-hidden="true">
+      <div class="skeleton h-4 w-2/3"></div>
+      <div class="skeleton h-4 w-1/2"></div>
+      <div class="skeleton mt-5 h-12 w-56 rounded-xl"></div>
+    </div>
+    <span class="state-loading sr-only">Checking GitHub for the latest build…</span>
+
+    <!-- Ready -->
+    <div class="state-ready hidden">
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+        <div>
+          <dt class="text-faint">Build</dt>
+          <dd class="mt-0.5 font-mono font-medium" data-f="commit"></dd>
+        </div>
+        <div>
+          <dt class="text-faint">Published</dt>
+          <dd class="mt-0.5 font-medium" data-f="date"></dd>
+        </div>
+        <div>
+          <dt class="text-faint">Size</dt>
+          <dd class="mt-0.5 font-medium" data-f="size"></dd>
+        </div>
+      </dl>
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a class="btn btn-primary min-h-12 px-6 text-base" data-f="download" href={links.releases}>
+          <Icon name="download" size={18} />
+          Download installer
+        </a>
+        <a class="btn btn-secondary min-h-12" data-f="notes" href={links.releases} rel="noopener">
+          Release notes
+          <Icon name="external" size={15} />
+        </a>
+      </div>
+      {
+        full && (
+          <div class="mt-6 hidden" data-f="sha-row">
+            <p class="text-sm font-medium">SHA-256 checksum</p>
+            <div class="mt-2 flex items-stretch overflow-hidden rounded-lg border border-line bg-surface-2">
+              <code class="min-w-0 flex-1 truncate px-3 py-2.5 font-mono text-[13px]" data-f="sha" />
+              <button
+                type="button"
+                class="flex items-center gap-1.5 border-l border-line px-3 text-sm font-medium text-muted hover:text-ink"
+                data-copy-sha
+              >
+                <Icon name="copy" size={15} />
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+        )
+      }
+      <p class="mt-5 text-[13px] text-muted">
+        Early preview built automatically from the latest source. Expect rough edges.
+      </p>
+    </div>
+
+    <!-- No release yet -->
+    <div class="state-empty hidden">
+      <p class="font-semibold">The first installer is on its way</p>
+      <p class="mt-1.5 text-[15px] text-muted">
+        Windows builds are published to GitHub Releases automatically. Until the first one is out,
+        you can run Orqis from source in a few commands.
+      </p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a class="btn btn-primary" href="/download#source">
+          <Icon name="code" size={17} />
+          Run from source
+        </a>
+        <a class="btn btn-secondary" href={links.releases} rel="noopener">
+          <GitHubMark size={16} />
+          Watch releases
+        </a>
+      </div>
+    </div>
+
+    <!-- GitHub unreachable -->
+    <div class="state-error hidden">
+      <p class="font-semibold">We couldn't load the latest build</p>
+      <p class="mt-1.5 text-[15px] text-muted">GitHub may be busy. You can get the installer straight from the Releases page.</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a class="btn btn-primary" href={links.releases} rel="noopener">
+          <GitHubMark size={16} />
+          Open GitHub Releases
+        </a>
+        <a class="btn btn-secondary" href="/download#source">Run from source</a>
+      </div>
+    </div>
+
+    <noscript>
+      <a class="btn btn-primary mt-2" href={links.releases}>Get the installer on GitHub Releases</a>
+    </noscript>
+
+    <p class="mt-5 hidden items-start gap-2 rounded-lg bg-surface-2 px-3 py-2.5 text-[13px] text-muted" data-os-note>
+      <Icon name="info" size={16} class="mt-px text-brand" />
+      <span></span>
+    </p>
+  </div>
+</div>
+
+<style>
+  [data-state='loading'] :is(.state-ready, .state-empty, .state-error),
+  [data-state='ready'] :is(.state-loading, .state-empty, .state-error),
+  [data-state='empty'] :is(.state-loading, .state-ready, .state-error),
+  [data-state='error'] :is(.state-loading, .state-ready, .state-empty) {
+    display: none;
+  }
+  [data-state='ready'] .state-ready,
+  [data-state='empty'] .state-empty,
+  [data-state='error'] .state-error {
+    display: block;
+  }
+</style>
+
+<script>
+  import { getBuilds, formatSize, formatDate, detectOS } from '../scripts/github';
+
+  const cards = document.querySelectorAll<HTMLElement>('[data-download-card]');
+
+  const osNames = { mac: 'macOS', linux: 'Linux', mobile: 'a phone or tablet', other: 'another system' } as const;
+  const os = detectOS();
+
+  cards.forEach((card) => {
+    if (os !== 'windows') {
+      const note = card.querySelector<HTMLElement>('[data-os-note]');
+      if (note) {
+        note.querySelector('span')!.textContent =
+          `Orqis Studio runs on 64-bit Windows. You're on ${osNames[os]}, so download it on, or for, a Windows PC.`;
+        note.classList.remove('hidden');
+        note.classList.add('flex');
+      }
+    }
+  });
+
+  getBuilds()
+    .then((builds) => {
+      const latest = builds[0];
+      cards.forEach((card) => {
+        if (!latest) {
+          card.dataset.state = 'empty';
+          return;
+        }
+        const set = (k: string, v: string) => {
+          const el = card.querySelector<HTMLElement>(`[data-f="${k}"]`);
+          if (el) el.textContent = v;
+        };
+        set('commit', latest.commit || latest.tag);
+        set('date', formatDate(latest.publishedAt));
+        set('size', formatSize(latest.size));
+        card.querySelector<HTMLAnchorElement>('[data-f="download"]')!.href = latest.downloadUrl;
+        card.querySelector<HTMLAnchorElement>('[data-f="notes"]')!.href = latest.pageUrl;
+        if (latest.sha256) {
+          set('sha', latest.sha256);
+          card.querySelector('[data-f="sha-row"]')?.classList.remove('hidden');
+          card.querySelector('[data-copy-sha]')?.addEventListener('click', async (e) => {
+            const label = (e.currentTarget as HTMLElement).querySelector('span')!;
+            try {
+              await navigator.clipboard.writeText(latest.sha256!);
+              label.textContent = 'Copied';
+            } catch {
+              label.textContent = 'Select to copy';
+            }
+            setTimeout(() => (label.textContent = 'Copy'), 1800);
+          });
+        }
+        card.dataset.state = 'ready';
+      });
+    })
+    .catch(() => {
+      cards.forEach((card) => (card.dataset.state = 'error'));
+    });
+</script>

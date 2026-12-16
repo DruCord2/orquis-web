@@ -1,0 +1,134 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import GitHubMark from './GitHubMark.astro';
+import { links, nav } from '../config';
+
+const path = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1') || '/';
+---
+
+<header class="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur-md backdrop-saturate-150">
+  <div class="container-x flex h-16 items-center gap-6">
+    <a href="/" class="flex items-center gap-2.5 rounded-lg text-brand" aria-label="Orqis home">
+      <Logo size={28} />
+      <span class="text-[22px] font-semibold tracking-[-0.04em]">Orqis</span>
+    </a>
+
+    <nav aria-label="Main" class="hidden md:block">
+      <ul class="flex items-center gap-1">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={!item.href.includes('#') && (path === item.href || path.startsWith(item.href + '/')) ? 'page' : undefined}
+                class="rounded-lg px-3 py-2 text-[15px] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink aria-[current=page]:text-brand-ink"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="ml-auto flex items-center gap-2">
+      <button
+        type="button"
+        data-theme-toggle
+        class="grid size-10 place-items-center rounded-xl border border-line bg-surface text-muted transition-colors hover:text-ink"
+        aria-label="Switch to dark theme"
+      >
+        <Icon name="sun" size={18} class="dark:hidden" />
+        <Icon name="moon" size={18} class="hidden dark:block" />
+      </button>
+      <a href={links.repo} class="btn btn-secondary btn-sm hidden sm:inline-flex" rel="noopener">
+        <GitHubMark size={16} />
+        GitHub
+      </a>
+      <a
+        href="/download"
+        class="btn btn-primary btn-sm hidden sm:inline-flex"
+        aria-current={path === '/download' ? 'page' : undefined}
+      >
+        <Icon name="download" size={16} />
+        Download
+      </a>
+      <button
+        type="button"
+        class="grid size-10 place-items-center rounded-xl border border-line bg-surface text-ink md:hidden"
+        aria-controls="mobile-nav"
+        aria-expanded="false"
+        aria-label="Open menu"
+        data-menu-toggle
+      >
+        <Icon name="menu" size={20} class="menu-open" />
+        <Icon name="close" size={20} class="menu-close hidden" />
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" aria-label="Mobile" class="hidden border-t border-line bg-bg md:hidden" data-menu>
+    <ul class="container-x flex flex-col py-3">
+      {
+        nav.map((item) => (
+          <li>
+            <a href={item.href} class="block rounded-lg px-2 py-3 text-base font-medium text-ink hover:bg-surface-2">
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+      <li class="mt-2 grid grid-cols-2 gap-2 pb-1">
+        <a href={links.repo} class="btn btn-secondary" rel="noopener"><GitHubMark size={16} /> GitHub</a>
+        <a href="/download" class="btn btn-primary"><Icon name="download" size={16} /> Download</a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const root = document.documentElement;
+
+  // Theme toggle
+  const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const syncLabel = () =>
+    themeBtn?.setAttribute(
+      'aria-label',
+      root.dataset.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+    );
+  syncLabel();
+  themeBtn?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('orqis-theme', next);
+    } catch {
+      /* not saved */
+    }
+    syncLabel();
+  });
+
+  // Mobile menu
+  const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const setMenu = (open: boolean) => {
+    if (!menuBtn || !menu) return;
+    menu.classList.toggle('hidden', !open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menuBtn.querySelector('.menu-open')?.classList.toggle('hidden', open);
+    menuBtn.querySelector('.menu-close')?.classList.toggle('hidden', !open);
+  };
+  menuBtn?.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setMenu(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuBtn?.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+  matchMedia('(min-width: 768px)').addEventListener('change', (e) => e.matches && setMenu(false));
+</script>

@@ -1,0 +1,218 @@
+---
+import Base from '../layouts/Base.astro';
+import DownloadCard from '../components/DownloadCard.astro';
+import Requirements from '../components/Requirements.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import Icon from '../components/Icon.astro';
+import { links, repo, installer } from '../config';
+
+const steps = [
+  {
+    title: 'Install Ollama',
+    body: `Orqis runs models through Ollama. Install it first; Orqis starts its own Ollama server, separate from any you already use.`,
+    link: { href: links.ollama, label: 'Get Ollama' },
+  },
+  {
+    title: 'Run the installer',
+    body: 'Open the installer and follow the steps. It installs for your Windows account, and you can choose the install folder.',
+  },
+  {
+    title: 'Download a model',
+    body: 'Open Orqis Studio and go to Models. Download a model before your first conversation; downloads can be several gigabytes.',
+  },
+  {
+    title: 'Start working',
+    body: 'Start a chat, switch the mode to Agents for bigger tasks, or set up the voice assistant and image generation.',
+    link: { href: '/guide', label: 'Read the user guide' },
+  },
+];
+
+const verify = `# In the folder where you saved the installer
+Get-FileHash .\\${installer.asset}`;
+
+const source = `# Get the source
+git clone ${repo.url}.git
+cd ${repo.name}
+
+# Set up the engine
+python -m venv .venv
+.venv\\Scripts\\python -m pip install -e ".[dev]"
+
+# Install and start the desktop app
+npm.cmd --prefix apps/desktop ci
+npm.cmd --prefix apps/desktop run dev`;
+---
+
+<Base
+  title="Download for Windows"
+  description="Download Orqis Studio, the free open-source local AI workspace for Windows. Install guide, system requirements, SHA-256 checksums and every build."
+>
+  <section class="relative overflow-hidden border-b border-line" aria-labelledby="dl-title">
+    <div
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(800px_360px_at_80%_0%,rgb(var(--brand)/0.1),transparent_70%)]"
+      aria-hidden="true"
+    >
+    </div>
+    <div class="container-x relative grid gap-12 py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+      <div>
+        <nav aria-label="Breadcrumb" class="text-sm text-muted">
+          <a href="/" class="hover:text-ink">Home</a>
+          <span aria-hidden="true" class="mx-1.5 text-faint">/</span>
+          <span aria-current="page">Download</span>
+        </nav>
+        <h1 id="dl-title" class="mt-5 text-4xl leading-[1.06] font-semibold tracking-[-0.03em] sm:text-5xl">
+          Download Orqis Studio
+        </h1>
+        <p class="lead mt-5 max-w-lg">
+          Free and open source. One installer gives you the desktop app and its engine, with Python
+          included.
+        </p>
+        <Requirements class="mt-10" />
+      </div>
+      <div class="lg:pt-12">
+        <DownloadCard full />
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20" aria-labelledby="install-title">
+    <div class="container-x">
+      <h2 id="install-title" class="section-title">Install in four steps</h2>
+      <ol class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          steps.map((s, i) => (
+            <li class="card flex flex-col p-6">
+              <span class="grid size-9 place-items-center rounded-full bg-brand text-sm font-bold text-on-brand">
+                {i + 1}
+              </span>
+              <h3 class="mt-4 text-lg font-semibold">{s.title}</h3>
+              <p class="mt-2 text-[15px] text-muted">{s.body}</p>
+              {s.link && (
+                <a href={s.link.href} class="link mt-4 inline-flex items-center gap-1.5 text-sm">
+                  {s.link.label}
+                  <Icon name={s.link.href.startsWith('http') ? 'external' : 'arrow'} size={14} />
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="mt-8 grid gap-4 lg:grid-cols-2">
+        <div class="flex gap-3 rounded-xl border border-line bg-surface-2 p-5 text-[15px]">
+          <Icon name="info" size={20} class="mt-0.5 text-brand" />
+          <p class="text-muted">
+            <b class="text-ink">Seeing a Windows SmartScreen prompt?</b> Release installers are signed, but
+            SmartScreen can still warn about a new app while it builds reputation. Check the publisher and
+            verify the checksum before you continue.
+          </p>
+        </div>
+        <div class="flex gap-3 rounded-xl border border-line bg-surface-2 p-5 text-[15px]">
+          <Icon name="house" size={20} class="mt-0.5 text-brand" />
+          <p class="text-muted">
+            <b class="text-ink">Your data is kept.</b> Conversations and models live in{' '}
+            <code class="font-mono text-[13px] text-ink">%APPDATA%\Orqis Studio</code>, so updating or
+            uninstalling the app does not delete them.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-surface-2 py-16 sm:py-20" aria-labelledby="verify-title">
+    <div class="container-x grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+      <div>
+        <h2 id="verify-title" class="section-title">Verify your download</h2>
+        <p class="lead mt-4">
+          Every release includes a SHA-256 checksum. Run this in PowerShell and compare the result with
+          the checksum shown above, or with the <code class="font-mono text-base">.sha256</code> file on
+          the release page.
+        </p>
+      </div>
+      <CodeBlock code={verify} />
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20" aria-labelledby="builds-title" data-builds hidden>
+    <div class="container-x">
+      <h2 id="builds-title" class="section-title">All builds</h2>
+      <p class="lead mt-4">Preview builds, newest first.</p>
+      <div class="mt-8 overflow-x-auto rounded-2xl border border-line bg-surface">
+        <table class="w-full min-w-[560px] text-left text-sm">
+          <thead class="border-b border-line bg-surface-2 text-faint">
+            <tr>
+              <th scope="col" class="px-5 py-3 font-medium">Build</th>
+              <th scope="col" class="px-5 py-3 font-medium">Published</th>
+              <th scope="col" class="px-5 py-3 font-medium">Size</th>
+              <th scope="col" class="px-5 py-3 font-medium"><span class="sr-only">Links</span></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line" data-builds-body></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="source" class="border-t border-line py-16 sm:py-20" aria-labelledby="source-title">
+    <div class="container-x grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+      <div>
+        <h2 id="source-title" class="section-title">Run from source</h2>
+        <p class="lead mt-4">
+          Prefer to build it yourself, or want to contribute? You need Windows, Python 3.11 or newer,
+          Node.js 22.12 or newer with npm, and <a class="link" href={links.ollama} rel="noopener">Ollama</a>.
+        </p>
+        <p class="mt-4 text-[15px] text-muted">
+          Studio starts and stops the engine for you. See the{' '}
+          <a class="link" href={links.contributing} rel="noopener">contributing guide</a> for tests and
+          conventions.
+        </p>
+      </div>
+      <CodeBlock code={source} />
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { getBuilds, formatDate, formatSize } from '../scripts/github';
+
+  getBuilds().then((builds) => {
+    const section = document.querySelector<HTMLElement>('[data-builds]');
+    const body = document.querySelector('[data-builds-body]');
+    if (!builds || builds.length < 2 || !section || !body) return;
+
+    for (const [i, b] of builds.slice(0, 15).entries()) {
+      const tr = document.createElement('tr');
+      const cell = (text: string, cls = '') => {
+        const td = document.createElement('td');
+        td.className = `px-5 py-3.5 ${cls}`;
+        td.textContent = text;
+        return td;
+      };
+      const name = cell(b.commit || b.tag, 'font-mono font-medium');
+      if (i === 0) {
+        const tag = document.createElement('span');
+        tag.className = 'ml-2 rounded-full bg-brand-soft px-2 py-0.5 font-sans text-xs font-semibold text-brand-ink';
+        tag.textContent = 'Latest';
+        name.append(tag);
+      }
+      const actions = document.createElement('td');
+      actions.className = 'px-5 py-3.5 text-right whitespace-nowrap';
+      const dl = document.createElement('a');
+      dl.href = b.downloadUrl;
+      dl.className = 'link';
+      dl.textContent = 'Download';
+      dl.setAttribute('aria-label', `Download build ${b.commit || b.tag}`);
+      const notes = document.createElement('a');
+      notes.href = b.pageUrl;
+      notes.className = 'ml-4 text-muted hover:text-ink';
+      notes.textContent = 'Notes';
+      notes.setAttribute('aria-label', `Release notes for build ${b.commit || b.tag}`);
+      actions.append(dl, notes);
+      tr.append(name, cell(formatDate(b.publishedAt), 'text-muted'), cell(formatSize(b.size), 'text-muted'), actions);
+      body.append(tr);
+    }
+    section.hidden = false;
+  }, () => {
+    /* the download card already shows the error */
+  });
+</script>

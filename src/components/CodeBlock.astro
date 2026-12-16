@@ -1,0 +1,45 @@
+---
+// Dark code panel with a copy button. Lines starting with "#" render as comments.
+interface Props {
+  code: string;
+  label?: string;
+}
+const { code, label = 'PowerShell' } = Astro.props;
+const lines = code.trim().split('\n');
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const html = lines
+  .map((l) => (l.trim().startsWith('#') ? `<span class="text-mint">${esc(l)}</span>` : esc(l)))
+  .join('\n');
+---
+
+<div class="overflow-hidden rounded-2xl border border-night-line bg-night text-[#e8ece9]" data-code>
+  <div class="flex items-center justify-between border-b border-night-line px-4 py-2">
+    <span class="text-[13px] text-[#9ca6a0]">{label}</span>
+    <button
+      type="button"
+      class="min-h-9 rounded-lg border border-[#3a423e] bg-night-2 px-3 text-[13px] font-semibold hover:bg-[#252c28]"
+      data-copy
+    >
+      Copy
+    </button>
+  </div>
+  <pre class="overflow-x-auto p-5 font-mono text-[13.5px] leading-7"><code set:html={html} /></pre>
+  <template data-raw>{lines.filter((l) => !l.trim().startsWith('#')).join('\n')}</template>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-code]').forEach((block) => {
+    const btn = block.querySelector<HTMLButtonElement>('[data-copy]');
+    const raw = block.querySelector<HTMLTemplateElement>('[data-raw]');
+    btn?.addEventListener('click', async () => {
+      const text = (raw?.content.textContent ?? raw?.textContent ?? '').replace(/\n{2,}/g, '\n').trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'Copied';
+      } catch {
+        btn.textContent = 'Select to copy';
+      }
+      setTimeout(() => (btn.textContent = 'Copy'), 1800);
+    });
+  });
+</script>
