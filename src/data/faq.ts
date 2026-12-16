@@ -22,6 +22,10 @@ export const faq = [
     a: 'You decide what agents can touch. Connect only the folders they should use, and set tools to Ask so you can review changes first. Python tools have time and output limits but are not a security sandbox: they run with your Windows account’s permissions.',
   },
   {
+    q: 'How is Orqis different from OpenAI Skydive?',
+    a: 'Skydive, announced in December 2026, lets ChatGPT operate a Mac by streaming the screen to OpenAI’s models. It needs a ChatGPT Pro or Business Premium plan, and Windows support is announced as coming. Orqis is free and open source and runs on Windows today, with open models on your own PC: speech, vision and planning run locally, and its audio and screenshots are not saved. It works step by step through each window’s controls and screenshots, so it is slower and less capable than Skydive, and it is an early alpha. Actions that send, save, delete or install wait for your approval.',
+  },
+  {
     q: 'How stable is Orqis?',
     a: 'Orqis is in early alpha. Installers are early previews built automatically from the latest source, and some areas, such as automations and integrations, are still placeholders.',
   },
